@@ -105,6 +105,7 @@ applications:
   host: cdavisafctraderfront
 ```
 
+### Deploy the Application
 After saving the manifest file you can simply push the entire application (the two war files), with service bindings, by issuing the following command:
 
 ```
@@ -114,7 +115,7 @@ cf push
 <a name="run">
 ## Run SpringTrader Application
 
-This is already done - your application is running at the URL reported in the output of the push command.
+This is already done - your application is running at the URL reported in the output of the push command.  Look for the URL of the traderfront application and try that in your browser.
 
 ### Generate Sample Data
 After the "springtrader" tc Server instance is running, you can optionally load sample data into the database.
