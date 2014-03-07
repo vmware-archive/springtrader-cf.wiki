@@ -3,8 +3,6 @@
   * [Build SpringTrader](#build-application)
   * [Create Service Instances](#create-service-instances)
   * [Push Application Components](#push-applications)
-  * [Push Backend application](#push-backend)
-  * [Push Frontend application](#push-frontend)
 * [Run SpringTrader](#run)
 * [Deploy from STS](#sts)
 
