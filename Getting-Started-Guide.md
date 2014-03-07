@@ -73,8 +73,8 @@ DataGenerator.zip
 ## Create Service Instances
 
 ```
-gcf create-service cleardb spark tradersql
-gcf create-service cloudamqp lemur tradermessaging
+cf create-service cleardb spark tradersql
+cf create-service cloudamqp lemur tradermessaging
 ```
 <a name="push-applications">
 ## Push Application Components
