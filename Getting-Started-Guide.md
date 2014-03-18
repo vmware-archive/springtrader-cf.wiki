@@ -115,6 +115,34 @@ cf push
 
 This is already done - your application is running at the URL reported in the output of the push command.  Look for the URL of the traderfront application and try that in your browser.
 
+### Ticker Data (auto loaded)
+
+The current application configuration includes the [loading of quote data](https://github.com/cf-platform-eng/springtrader-cf/blob/master/spring-nanotrader-data/src/main/resources/META-INF/spring/applicationContext.xml#L97) - that is, a set of tickers and prices associated. If this loads correctly on startup and you access the application you should see something like this:
+
+![Spring Trader Startscreen](https://raw.github.com/cf-platform-eng/springtrader-cf/master/wiki/springtrader-startscreen.png)
+
+If the ticker data is not shown across the top and you see only the username and password fields then the quote data was likely not loaded; you can use whatever MySQL client you'd like to have a look into the database. You will probably have the tables but the quote table is likely empty.  To troubleshoot this:
+
+In ...spring-nanotrader-services/src/main/resources/log4j.xml change these lines:
+```
+<logger name="org.hibernate">
+   <level value="error" />
+</logger>
+```
+to these:
+```
+<logger name="org.hibernate">
+   <level value="debug" />
+</logger>
+```
+
+Start streaming logs for your app with
+
+```
+cf logs <traderfrontappname>
+```
+and re-push the app. Inspect the logs.
+
 ### Generate Sample Data
 After the "springtrader" tc Server instance is running, you can optionally load sample data into the database.
 
