@@ -79,35 +79,54 @@ cf create-service cloudamqp lemur tradermessaging
 <a name="push-applications">
 ## Push Application Components
 
-### Edit Manifest File
+### Edit Deployment Script
 
-At the moment only two of the generated war files will be pushed to Cloud Foundry, the spring-nanotrader-services* and the spring-nanotrader-asynch-services* (see the Known Limitations of the main repository README for an explanation).  You could, of course push these individually, however, we have provided a manifest file that allows for both to be pushed with a single command. The manifest file as we have provided it, however, is not quite valid; we have put two placeholders in which you much fill before pushing the application.
+An earlier instantiation of this project used a manifest to deploy the application and the first step was to make some minor edits to that manifest before pushing the app. In this version the manifest is no longer used. This is due to the fact that we are deploying an application to Cloud Foundry that is then also used as a service, via user provided service instance, with another pushed application binding to it. The manifest does not support the creation of user provided service instances so (begrudginly) we've had to move over to this imperative script.
 
-Edit the manfiest, replacing the {name for your ...} (get rid of the {}). If you are deploying to run.pivotal.io you should make sure that you choose a name that others are not likely to have used as this will bind the application to a route with the common host of cfapps.io (the default host for applications deployed to run.pivotal.io); for example, your manifest might look like this after edit:
+The script is structured as follows: The first few lines assign names to the three application instances that will be pushed. Also assigned is the domain to which the apps will be pushed, as well as the names of existing service instances - one mysql database and one rabbitmq instance. These are the names you will need to change; I already own the routes traderweb.cfapps.io, traderfront.cfapps.io and traderback.cfapps.io, so if you try to deploy to run.pivotal.io without editing this script it will fail. Two more notes: 1) you should not have to change anything other than the names at the top of the script and 2) we are still assuming you created the service instances before running this script.
+
+Your deployment script might look like this after edit:
 
 ```
----
-timeout: 180
-memory: 1G
-domain: cfapps.io
-instances: 1
-services:
-- tradersql
-- tradermessaging
-applications:
-- name: traderback
-  path: dist/spring-nanotrader-asynch-services-1.0.1.BUILD-SNAPSHOT.war
-  host: cdavisafctraderback
-- name: traderfront
-  path: dist/spring-nanotrader-services-1.0.1.BUILD-SNAPSHOT.war
-  host: cdavisafctraderfront
+#!/bin/sh
+
+frontName=myveryowntraderfront
+webName=myveryowntraderweb
+backName=myveryowntraderback
+domain=cfapps.io
+sqlName=stsql
+messagingName=stmessaging
+
+date
+
+echo Deploying front end services tier
+gcf push -p dist/spring-nanotrader-services-1.0.1.BUILD-SNAPSHOT.war -m 1G -t 180 -d $domain -n $frontName --no-start $frontName
+gcf bind-service $frontName $sqlName
+gcf bind-service $frontName $messagingName
+gcf push -p dist/spring-nanotrader-services-1.0.1.BUILD-SNAPSHOT.war -m 1G -t 180 -d $domain -n $frontName $frontName
+
+echo Making this app available as a service instance
+gcf cups $frontName -p '{"uri":"http://'$frontName'.'$domain'/api/"}'
+
+echo Deploying the web tier
+gcf push -p dist/spring-nanotrader-web-1.0.1.BUILD-SNAPSHOT.war -m 1G -t 180 -d $domain -n $webName --no-start $webName
+gcf bind-service $webName $frontName
+gcf push -p dist/spring-nanotrader-web-1.0.1.BUILD-SNAPSHOT.war -m 1G -t 180 -d $domain -n $webName $webName
+
+echo Deploying back end services tier
+gcf push -p dist/spring-nanotrader-asynch-services-1.0.1.BUILD-SNAPSHOT.war -m 1G -t 180 -d $domain -n $backName --no-start $backName
+gcf bind-service $backName $sqlName
+gcf bind-service $backName $messagingName
+gcf push -p dist/spring-nanotrader-asynch-services-1.0.1.BUILD-SNAPSHOT.war -m 1G -t 180 -d $domain -n $backName $backName
+
+date
 ```
 
 ### Deploy the Application
-After saving the manifest file you can simply push the entire application (the two war files), with service bindings, by issuing the following command:
+After saving the deployment script you can simply push the entire application (the three war files), with service bindings, by issuing the following command:
 
 ```
-cf push
+./deployApp.sh
 ```
 	
 <a name="run">
