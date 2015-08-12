@@ -11,7 +11,7 @@
 The following software is required to build, deploy and run the SpringTrader application.
 ### To Build
 * Git 1.7.10 or later
-* Java 1.6 - note that currently the tests are not passing with Java 1.7, though with a `.\gradlew build release -x test` the war files are generated and the application does run.
+* Java 1.7
 
 ### To deploy
 * A Cloud Foundry PaaS ([run.pivotal.io](http://run.pivotal.io) works beautifully)
@@ -52,7 +52,7 @@ Run gradle build
 cd ~/springtrader-cf
 ./gradlew clean build release
 ```
-Note that if you have Java 1.7 installed there are some tests that will fail, though the application will otherwise successfully build and run with Java 1.7. To compile without the tests you can execute the following command:
+To compile without the tests you can execute the following command:
 ```
 cd ~/springtrader-cf
 ./gradlew clean build release -x test
@@ -100,24 +100,24 @@ messagingName=stmessaging
 date
 
 echo Deploying front end services tier
-gcf push -p dist/spring-nanotrader-services-1.0.1.BUILD-SNAPSHOT.war -m 1G -t 180 -d $domain -n $frontName --no-start $frontName
-gcf bind-service $frontName $sqlName
-gcf bind-service $frontName $messagingName
-gcf push -p dist/spring-nanotrader-services-1.0.1.BUILD-SNAPSHOT.war -m 1G -t 180 -d $domain -n $frontName $frontName
+cf push -p dist/spring-nanotrader-services-1.0.1.BUILD-SNAPSHOT.war -m 1G -t 180 -d $domain -n $frontName --no-start $frontName
+cf bind-service $frontName $sqlName
+cf bind-service $frontName $messagingName
+cf push -p dist/spring-nanotrader-services-1.0.1.BUILD-SNAPSHOT.war -m 1G -t 180 -d $domain -n $frontName $frontName
 
 echo Making this app available as a service instance
-gcf cups $frontName -p '{"uri":"http://'$frontName'.'$domain'/api/"}'
+cf cups $frontName -p '{"uri":"http://'$frontName'.'$domain'/api/"}'
 
 echo Deploying the web tier
-gcf push -p dist/spring-nanotrader-web-1.0.1.BUILD-SNAPSHOT.war -m 1G -t 180 -d $domain -n $webName --no-start $webName
-gcf bind-service $webName $frontName
-gcf push -p dist/spring-nanotrader-web-1.0.1.BUILD-SNAPSHOT.war -m 1G -t 180 -d $domain -n $webName $webName
+cf push -p dist/spring-nanotrader-web-1.0.1.BUILD-SNAPSHOT.war -m 1G -t 180 -d $domain -n $webName --no-start $webName
+cf bind-service $webName $frontName
+cf push -p dist/spring-nanotrader-web-1.0.1.BUILD-SNAPSHOT.war -m 1G -t 180 -d $domain -n $webName $webName
 
 echo Deploying back end services tier
-gcf push -p dist/spring-nanotrader-asynch-services-1.0.1.BUILD-SNAPSHOT.war -m 1G -t 180 -d $domain -n $backName --no-start $backName
-gcf bind-service $backName $sqlName
-gcf bind-service $backName $messagingName
-gcf push -p dist/spring-nanotrader-asynch-services-1.0.1.BUILD-SNAPSHOT.war -m 1G -t 180 -d $domain -n $backName $backName
+cf push -p dist/spring-nanotrader-asynch-services-1.0.1.BUILD-SNAPSHOT.war -m 1G -t 180 -d $domain -n $backName --no-start $backName
+cf bind-service $backName $sqlName
+cf bind-service $backName $messagingName
+cf push -p dist/spring-nanotrader-asynch-services-1.0.1.BUILD-SNAPSHOT.war -m 1G -t 180 -d $domain -n $backName $backName
 
 date
 ```
